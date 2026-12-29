@@ -141,3 +141,452 @@ footer {
 footer a {
   color: var(--muted);
 }
+
+/* ---------- Free tools: the candle calculator and the rotation planner ----------
+   Pages under site/<app>/<tool>/. The tool comes first; the explanation below it is set at the
+   support pages' measure. Form fields and reference tables keep their own 1px lines. */
+:root {
+  --field: #ffffff;
+  --line: #d9dce0;
+  --ok: #2f7d32;
+  --warn: #a14f00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --field: #111111;
+    --line: #333333;
+    --ok: #7fc97f;
+    --warn: #f3a54a;
+  }
+}
+
+main.tool {
+  max-width: 1080px;
+}
+
+.tool .app {
+  margin-bottom: 40px;
+  font-size: 17px;
+}
+
+.tool .app img {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+}
+
+.tool h1 {
+  font-size: clamp(34px, 5vw, 52px);
+  line-height: 1.05;
+}
+
+.tool > .lead {
+  max-width: 640px;
+  margin-bottom: 40px;
+}
+
+.prose {
+  max-width: 680px;
+}
+
+.tool section {
+  margin-top: 96px;
+}
+
+.tool section.calc {
+  margin-top: 0;
+}
+
+.calc {
+  display: grid;
+  gap: 32px;
+}
+
+@media (min-width: 880px) {
+  .calc {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 56px;
+    align-items: start;
+  }
+  .calc .results {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+.field {
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.field > label,
+.field > legend,
+.field > .label {
+  display: block;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.field .hint {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.tool input[type='number'],
+.tool input[type='text'],
+.tool select,
+.tool textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line); /* taste-skill-ignore: form fields keep their outline */
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.tool textarea {
+  min-height: 0;
+  padding: 12px 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.tool select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.tool input:focus-visible,
+.tool select:focus-visible,
+.tool textarea:focus-visible,
+.tool button:focus-visible,
+.seg input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.joined {
+  display: flex;
+}
+
+.joined input {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.joined select {
+  width: auto;
+  flex: 0 0 auto;
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Segmented choice: real radio buttons, one row. */
+.seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+.seg label {
+  flex: 1 1 0;
+  position: relative;
+  margin: 0;
+}
+
+.seg input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.seg span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 15px;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 140ms ease;
+}
+
+.seg input:checked + span {
+  background: var(--field);
+  border-color: var(--line);
+  font-weight: 600;
+}
+
+.seg label:hover input:not(:checked) + span {
+  background: color-mix(in srgb, var(--field) 50%, transparent);
+}
+
+.results {
+  padding: 28px;
+  border-radius: 12px;
+  background: var(--tint);
+  font-variant-numeric: tabular-nums;
+}
+
+.results h2 {
+  margin: 0 0 20px;
+  font-size: 17px;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 0 0 24px;
+}
+
+.figures dt {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.figures dd {
+  margin: 4px 0 0;
+}
+
+.figures .value {
+  display: block;
+  font-size: clamp(30px, 4vw, 40px);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.figures .alt {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.verdict {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0 0 12px;
+}
+
+.verdict::before {
+  content: '';
+  flex: 0 0 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  transform: translateY(-1px);
+}
+
+.verdict.warn::before {
+  background: var(--warn);
+}
+
+.workings {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--ground);
+  font: 600 17px/1 'DM Sans', system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.btn:hover {
+  opacity: 0.86;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn.quiet {
+  background: var(--field);
+  color: var(--text);
+}
+
+/* Reference tables: rules and alignment, numbers right-aligned. */
+.ref {
+  width: 100%;
+  margin: 16px 0 12px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ref th {
+  padding: 0 12px 10px 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.ref td {
+  padding: 12px 12px 12px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.ref .num {
+  text-align: right;
+}
+
+.ref th:last-child,
+.ref td:last-child {
+  padding-right: 0;
+}
+
+.ref .sub {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.get {
+  max-width: 680px;
+  padding: 32px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+
+.get h2 {
+  margin-top: 0;
+}
+
+.get .btn {
+  margin-top: 12px;
+}
+
+@media (max-width: 560px) {
+  main.tool {
+    padding-top: 32px;
+  }
+  .results,
+  .get {
+    padding: 22px 18px;
+    margin-left: -4px;
+    margin-right: -4px;
+  }
+  .figures {
+    gap: 16px;
+  }
+}
+
+.pair + .hint {
+  margin-top: -12px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.bar .app {
+  margin: 0;
+}
+
+.btn.small {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+.explain {
+  display: grid;
+  gap: 72px;
+  margin-top: 120px;
+}
+
+.explain section {
+  margin-top: 0;
+}
+
+.explain h2 {
+  margin-top: 0;
+}
+
+.tables {
+  display: grid;
+  gap: 64px;
+  align-content: start;
+}
+
+@media (min-width: 880px) {
+  .explain {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 72px;
+  }
+}
+
+.get {
+  display: grid;
+  gap: 32px;
+  max-width: none;
+  margin-top: 120px;
+  align-items: center;
+}
+
+.get img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+@media (min-width: 880px) {
+  .get {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 56px;
+    padding: 40px;
+  }
+}
+
+@media (max-width: 420px) {
+  .bar .btn.small {
+    padding: 0 14px;
+  }
+}
