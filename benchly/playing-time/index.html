@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soccer Rotation Planner: Fair Playing Time for Youth Teams | Benchly</title>
+  <meta name="description" content="Free youth soccer rotation planner: type in who's here and get a substitution plan with even playing time, keeper turns and each player's minutes, ready to print.">
+  <link rel="canonical" href="https://cleverapestudio.com/apps/benchly/playing-time/">
+  <meta name="apple-itunes-app" content="app-id=6833275356">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Soccer rotation planner: fair playing time for youth teams">
+  <meta property="og:description" content="Type in who's here and get a substitution plan with even playing time and keeper turns, ready to print.">
+  <meta property="og:url" content="https://cleverapestudio.com/apps/benchly/playing-time/">
+  <link rel="icon" href="../icon.png">
+  <link rel="stylesheet" href="../../style.css">
+  <style>
+    :root { --accent: #1d5fbf; --tint: #eaf0fa; }
+    @media (prefers-color-scheme: dark) { :root { --accent: #6aa0f0; --tint: #111c2e; } }
+
+    .calc.wide { grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 1000px) {
+      .calc.wide { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+      .calc.wide .results { position: static; }
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chips button {
+      min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px;
+      background: var(--tint); color: var(--text); font: inherit; font-size: 15px; cursor: pointer;
+      transition: background-color 140ms ease;
+    }
+    .chips button[aria-pressed='true'] { background: var(--text); color: var(--ground); font-weight: 600; }
+    .summary { margin: 0 0 8px; font-size: 20px; line-height: 1.4; font-weight: 600; }
+    .summary + p { margin-bottom: 20px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 24px; }
+    .frame { overflow-x: auto; margin: 0 -4px 28px; padding: 0 4px; }
+    .rota { border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; min-width: 100%; }
+    .rota th { padding: 4px 6px; font-size: 13px; font-weight: 400; color: var(--muted); text-align: center; white-space: nowrap; }
+    .rota th.period { color: var(--text); font-weight: 600; font-size: 14px; }
+    .rota th[scope='row'] {
+      position: sticky; left: 0; z-index: 1; background: var(--tint);
+      padding: 0 10px 0 0; text-align: left; color: var(--text); font-size: 15px; font-weight: 600;
+      max-width: 9em; overflow: hidden; text-overflow: ellipsis;
+    }
+    .rota td { min-width: 40px; height: 36px; padding: 0 6px; border-radius: 6px; text-align: center; font-size: 14px; }
+    .rota td.on { background: var(--field); font-weight: 600; }
+    .rota td.gk { background: var(--accent); color: var(--ground); }
+    .rota td.off { color: var(--muted); }
+    .rota td.mins { background: none; text-align: right; font-weight: 600; padding-left: 12px; font-size: 15px; }
+    .rota td.mins.low { color: var(--warn); }
+    .rota .gap { width: 6px; min-width: 6px; padding: 0; }
+    .changes h3 { margin: 20px 0 6px; font-size: 15px; }
+    .changes ul { list-style: none; padding: 0; margin: 0; }
+    .changes li { margin: 0; padding: 6px 0; font-size: 15px; }
+    .changes .t { display: inline-block; min-width: 3.2em; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .empty { color: var(--muted); }
+    @media print {
+      body { background: #fff; color: #000; }
+      .bar, .inputs, .actions, .explain, .get, footer, .tool > h1, .tool > .lead { display: none !important; }
+      main.tool { max-width: none; padding: 0; }
+      .results { padding: 0; background: none; }
+      .rota th[scope='row'] { background: #fff; }
+      .rota td.on { background: #eee; }
+      .rota td.gk { background: #000; color: #fff; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Soccer rotation planner",
+    "url": "https://cleverapestudio.com/apps/benchly/playing-time/",
+    "applicationCategory": "SportsApplication",
+    "operatingSystem": "Any",
+    "description": "Plans substitutions for a youth soccer game so playing time comes out even, with keeper turns and each player's minutes.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "Clever Ape Studio", "url": "https://cleverapestudio.com/" }
+  }
+  </script>
+</head>
+<body>
+<main class="tool">
+  <header class="bar">
+    <a class="app" href="../"><img src="../icon.png" alt="">Benchly</a>
+    <a class="btn small" href="https://apps.apple.com/us/app/benchly-soccer-lineup-builder/id6833275356">Get the iPhone app</a>
+  </header>
+
+  <h1>Soccer rotation planner</h1>
+  <p class="lead">Type in who's here and get a fair plan for the whole game: who starts, who comes on
+    and when, who keeps goal, and every player's minutes.</p>
+
+  <section class="calc wide" aria-label="Planner">
+    <form class="inputs" id="form" novalidate>
+      <div class="pair">
+        <div class="field">
+          <label for="format">Format</label>
+          <select id="format" name="format">
+            <option value="4v4">4v4, no keeper</option>
+            <option value="5v5">5v5</option>
+            <option value="6v6">6v6</option>
+            <option value="7v7" selected>7v7</option>
+            <option value="9v9">9v9</option>
+            <option value="11v11">11v11</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="formation">Formation</label>
+          <select id="formation" name="formation"></select>
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend>Played in</legend>
+        <div class="seg">
+          <label><input type="radio" name="periods" value="2" checked><span>Halves</span></label>
+          <label><input type="radio" name="periods" value="4"><span>Quarters</span></label>
+        </div>
+      </fieldset>
+
+      <div class="pair">
+        <div class="field">
+          <label for="minutes" id="minutes-label">Minutes per half</label>
+          <input id="minutes" name="minutes" type="number" inputmode="numeric" min="2" max="60" step="1" value="25">
+        </div>
+        <div class="field">
+          <label for="shifts" id="shifts-label">Lineups per half</label>
+          <input id="shifts" name="shifts" type="number" inputmode="numeric" min="1" max="8" step="1" value="3">
+        </div>
+      </div>
+      <p class="hint" id="shift-hint">Each lineup plays 8 or 9 minutes.</p>
+
+      <div class="field" style="margin-top: 22px">
+        <label for="names">Players here today, one per line</label>
+        <textarea id="names" name="names" rows="10" spellcheck="false" autocomplete="off">Maya
+Leo
+Ava
+Noah
+Isla
+Eli
+Ruby
+Sam
+Zoe
+Max</textarea>
+      </div>
+
+      <div class="field" id="keepers-field">
+        <span class="label" id="keepers-label">Who can play in goal</span>
+        <div class="chips" id="keepers" role="group" aria-labelledby="keepers-label" aria-describedby="keepers-hint"></div>
+        <p class="hint" id="keepers-hint">Pick none and everyone takes a turn.</p>
+      </div>
+
+      <div class="field">
+        <label for="minimum">League minimum playing time</label>
+        <select id="minimum" name="minimum">
+          <option value="0">None</option>
+          <option value="0.5" selected>Half the game</option>
+          <option value="0.75">Three-quarters of the game</option>
+        </select>
+      </div>
+    </form>
+
+    <div class="results" id="results" aria-live="polite">
+      <h2>The plan</h2>
+      <p class="summary" id="summary">Everyone plays 33 to 41 of 50 minutes.</p>
+      <p id="detail">A fair share is 35 minutes. Changes at 8 and 16 minutes into each half.</p>
+      <div class="actions">
+        <button class="btn small" type="button" id="shuffle">Shuffle</button>
+        <button class="btn small quiet" type="button" id="print">Print</button>
+      </div>
+      <div class="frame" id="frame"><noscript><p>The planner needs JavaScript. The table of minutes per player below works without it.</p></noscript></div>
+      <div class="changes" id="changes"></div>
+    </div>
+  </section>
+
+  <div class="explain">
+    <section class="prose" aria-labelledby="how">
+      <h2 id="how">How the plan is made</h2>
+      <h3>Minutes first</h3>
+      <p>Each half or quarter is split into the number of lineups you choose, in whole minutes. For
+        every lineup the planner puts on the players who are furthest behind their fair share of the
+        game, and anyone who sat out the last lineup goes to the front, so nobody sits twice in a row
+        if it can be helped.</p>
+      <h3>One keeper per half or quarter</h3>
+      <p>The keeper is chosen at the start of each period, from the players you picked, the one with
+        the least time in goal so far. They stay in goal for that period, and their time counts toward
+        their share.</p>
+      <h3>Positions move around</h3>
+      <p>Players who stay on keep their place until the break. At each break places are dealt again,
+        so the same children aren't always in defence.</p>
+      <h3>Why the minutes aren't exactly equal</h3>
+      <p>With 10 players for 7 places, a fair share is 35 of 50 minutes, but minutes come in whole
+        lineups. So the plan gets everyone within about one lineup of each other. More lineups per half
+        makes the split closer; fewer means fewer interruptions. Shuffle gives another plan that is
+        just as fair, if you'd like different pairings.</p>
+    </section>
+
+    <div class="tables">
+      <section aria-labelledby="share">
+        <h2 id="share">Playing time by squad size</h2>
+        <p>What each player gets in the planner's plan at the usual US small-sided settings, with
+          everyone taking a turn in goal.</p>
+        <table class="ref">
+          <thead>
+            <tr><th scope="col">Game</th><th scope="col" class="num">Players</th><th scope="col" class="num">Fair share, min</th><th scope="col" class="num">Each plays, min</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>5v5<span class="sub">4 × 12 min, 2 lineups each</span></td><td class="num">7</td><td class="num">34.3</td><td class="num">30–36</td></tr>
+            <tr><td></td><td class="num">8</td><td class="num">30.0</td><td class="num">30</td></tr>
+            <tr><td></td><td class="num">9</td><td class="num">26.7</td><td class="num">24–30</td></tr>
+            <tr><td>7v7<span class="sub">2 × 25 min, 3 lineups each</span></td><td class="num">9</td><td class="num">38.9</td><td class="num">33–42</td></tr>
+            <tr><td></td><td class="num">10</td><td class="num">35.0</td><td class="num">33–41</td></tr>
+            <tr><td></td><td class="num">12</td><td class="num">29.2</td><td class="num">24–34</td></tr>
+            <tr><td>9v9<span class="sub">2 × 30 min, 3 lineups each</span></td><td class="num">11</td><td class="num">49.1</td><td class="num">40–50</td></tr>
+            <tr><td></td><td class="num">12</td><td class="num">45.0</td><td class="num">40–50</td></tr>
+            <tr><td></td><td class="num">14</td><td class="num">38.6</td><td class="num">30–40</td></tr>
+            <tr><td>11v11<span class="sub">2 × 35 min, 3 lineups each</span></td><td class="num">14</td><td class="num">55.0</td><td class="num">47–59</td></tr>
+            <tr><td></td><td class="num">15</td><td class="num">51.3</td><td class="num">46–58</td></tr>
+            <tr><td></td><td class="num">16</td><td class="num">48.1</td><td class="num">46–58</td></tr>
+          </tbody>
+        </table>
+        <p class="meta">Fair share is the game's minutes times the places on the field, divided by the
+          players. Leagues set their own game lengths; change them in the planner above.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="get" aria-labelledby="app">
+    <div>
+      <h2 id="app">Run the plan from the sideline</h2>
+      <p>Benchly is this planner as an iPhone app, made by the same person. On game day it keeps the
+        clock, even with the phone locked, says who goes on next and buzzes when a change is due. If
+        someone arrives late, gets hurt or leaves early, it re-plans the rest of the game around them.
+        It respects the positions each player prefers, and Benchly Pro adds up everyone's minutes
+        across the season, so nobody falls behind.</p>
+      <p>No account and no ads. Your team stays on your phone.</p>
+      <a class="btn" href="https://apps.apple.com/us/app/benchly-soccer-lineup-builder/id6833275356">Get Benchly on the App Store</a>
+    </div>
+    <img src="app-sideline.jpg" width="880" height="600" loading="lazy"
+      alt="Benchly on the sideline: the game clock at 16:09 of 25:00 and a change due now, Noah Silva on for Ruby and Eli Novak on for Isla">
+  </section>
+
+  <footer>
+    <a href="../">Benchly support</a> ·
+    <a href="../privacy.html">Privacy policy</a> ·
+    Made by <a href="/">Clever Ape Studio</a>
+  </footer>
+</main>
+
+<script src="planner.js"></script>
+<script>
+(function () {
+  'use strict';
+  // Set only from the pt in an App Store Connect campaign link.
+  var provider = '';
+  if (!provider) return;
+
+  var source = new URLSearchParams(location.search).get('from');
+  var campaign = ['club-email', 'soccercoach-reddit'].includes(source) ? source : 'benchly-web';
+  document.querySelectorAll('a[href^="https://apps.apple.com/"]').forEach(function (button) {
+    var url = new URL(button.href);
+    url.searchParams.set('pt', provider);
+    url.searchParams.set('ct', campaign);
+    url.searchParams.set('mt', '8');
+    button.href = url.href;
+  });
+
+  var banner = document.querySelector('meta[name="apple-itunes-app"]');
+  banner.content += ', affiliate-data=pt=' + provider + '&ct=benchly-banner&mt=8';
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var P = window.BenchlyPlanner;
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form');
+  var LINE_SHORT = { GK: 'GK', D: 'D', M: 'M', F: 'F' };
+  var LINE_WORD = { GK: 'keeper', D: 'defence', M: 'midfield', F: 'forward' };
+  var KEY = 'benchly-rotation-planner';
+  var seed = 1;
+  var keepers = {};
+
+  function store(state) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function restore() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+
+  function names() {
+    return $('names').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 40);
+  }
+  function int(id, lo, hi, fallback) {
+    var n = parseInt($(id).value, 10);
+    return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
+  }
+  function list(items) {
+    if (items.length < 2) return items.join('');
+    return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+  }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function periodName(p, periods) {
+    var ord = ['1st', '2nd', '3rd', '4th'][p];
+    return ord + (periods === 2 ? ' half' : ' quarter');
+  }
+
+  function fillFormations() {
+    var f = P.FORMATS[$('format').value];
+    var select = $('formation'), was = select.value;
+    select.innerHTML = '';
+    f.formations.forEach(function (x) { select.appendChild(el('option', { value: x }, x)); });
+    if (f.formations.indexOf(was) >= 0) select.value = was;
+  }
+
+  function renderKeepers(all, hasKeeper) {
+    $('keepers-field').hidden = !hasKeeper;
+    var box = $('keepers');
+    box.innerHTML = '';
+    all.forEach(function (name) {
+      var b = el('button', { type: 'button', 'aria-pressed': keepers[name] ? 'true' : 'false' }, name);
+      b.addEventListener('click', function () {
+        keepers[name] = !keepers[name];
+        render();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function render() {
+    var format = $('format').value;
+    var f = P.FORMATS[format];
+    if (f.formations.indexOf($('formation').value) < 0) fillFormations();
+    var periods = parseInt(form.elements.periods.value, 10);
+    var per = periods === 2 ? 'half' : 'quarter';
+    $('minutes-label').textContent = 'Minutes per ' + per;
+    $('shifts-label').textContent = 'Lineups per ' + per;
+    var periodMin = int('minutes', 2, 60, f.periodMin);
+    var shifts = int('shifts', 1, 8, f.shifts);
+    shifts = Math.min(shifts, periodMin);
+    var setup = { format: format, formation: $('formation').value, periods: periods, periodMin: periodMin, shifts: shifts };
+    var short = Math.floor(periodMin / shifts), long = Math.ceil(periodMin / shifts);
+    $('shift-hint').textContent = shifts === 1
+      ? 'Changes only at the breaks.'
+      : 'Each lineup plays ' + (short === long ? short : short + ' or ' + long) + ' minutes.';
+
+    var all = names();
+    Object.keys(keepers).forEach(function (n) { if (all.indexOf(n) < 0) delete keepers[n]; });
+    renderKeepers(all, f.keeper);
+    store({ names: $('names').value, keepers: keepers, format: format, formation: setup.formation, periods: periods,
+      minutes: periodMin, shifts: shifts, minimum: $('minimum').value });
+
+    var players = all.map(function (name, i) { return { id: 'p' + i, name: name, number: '', lines: [], keeper: !!keepers[name] }; });
+    var frame = $('frame'), changes = $('changes');
+    frame.innerHTML = '';
+    changes.innerHTML = '';
+    var game = periods * periodMin;
+    if (!players.length) {
+      $('summary').textContent = 'Add the players who are here.';
+      $('detail').textContent = 'One name per line. The plan appears here.';
+      return;
+    }
+
+    var plan = P.planShifts({ players: players, setup: setup, seed: seed });
+    var tally = P.tallyShifts(setup, plan);
+    var slots = P.slotsFor(format, setup.formation);
+    var lineOf = {};
+    slots.forEach(function (s) { lineOf[s.id] = s.line; });
+    var mins = players.map(function (p) { return tally[p.id] ? tally[p.id].minutes : 0; });
+    var lo = Math.min.apply(null, mins), hi = Math.max.apply(null, mins);
+    var minimum = parseFloat($('minimum').value) * game;
+
+    if (players.length < f.onField) {
+      $('summary').textContent = format + ' needs ' + f.onField + ' players; ' + players.length + (players.length === 1 ? ' is' : ' are') + ' here.';
+      $('detail').textContent = 'Everyone plays all ' + game + ' minutes, with ' + (f.onField - players.length) + ' place' + (f.onField - players.length === 1 ? '' : 's') + ' left empty.';
+    } else {
+      $('summary').textContent = lo === hi
+        ? 'Everyone plays ' + lo + ' of ' + game + ' minutes.'
+        : 'Everyone plays ' + lo + ' to ' + hi + ' of ' + game + ' minutes.';
+      var share = Math.round((game * f.onField / players.length) * 10) / 10;
+      var times = P.shiftTimes(setup).filter(function (t) { return t.period === 0; }).slice(1).map(function (t) { return t.from; });
+      var when = times.length ? ' Changes at ' + list(times.map(String)) + ' minutes into each ' + per + '.' : ' Changes only at the breaks.';
+      var low = players.filter(function (p, i) { return minimum && mins[i] < minimum; });
+      var minText = (Math.round(minimum * 10) / 10) + ' minutes';
+      var who = low.length > 4 ? low.length + ' players are' : list(low.map(function (p) { return p.name; })) + (low.length === 1 ? ' is' : ' are');
+      var lowText = !low.length ? ''
+        : share < minimum
+          ? ' With ' + players.length + ' players for ' + f.onField + ' places, nobody can reach the league minimum of ' + minText + '.'
+          : ' ' + who + ' planned below the league minimum of ' + minText + ': add a lineup per ' + per + ' or shuffle.';
+      $('detail').textContent = 'A fair share is ' + share + ' minutes.' + when + lowText;
+    }
+
+    // The grid: one row per player, one column per lineup, a gap between periods.
+    var table = el('table', { class: 'rota' });
+    var cap = el('caption', { class: 'sr-only' }, 'Who plays in each lineup, and their minutes');
+    cap.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
+    table.appendChild(cap);
+    var thead = el('thead');
+    var r1 = el('tr'), r2 = el('tr');
+    r1.appendChild(el('td'));
+    r2.appendChild(el('th', { scope: 'col' }, 'Player'));
+    for (var p = 0; p < periods; p++) {
+      if (p) { r1.appendChild(el('td', { class: 'gap' })); r2.appendChild(el('td', { class: 'gap' })); }
+      var inPeriod = plan.filter(function (s) { return s.period === p; });
+      r1.appendChild(el('th', { scope: 'colgroup', colspan: String(inPeriod.length), class: 'period' }, periodName(p, periods)));
+      inPeriod.forEach(function (s) {
+        r2.appendChild(el('th', { scope: 'col' }, (s.from - p * periodMin) + '–' + (s.to - p * periodMin)));
+      });
+    }
+    r1.appendChild(el('td'));
+    r2.appendChild(el('th', { scope: 'col', style: 'text-align:right' }, 'Minutes'));
+    thead.appendChild(r1);
+    thead.appendChild(r2);
+    table.appendChild(thead);
+    var tbody = el('tbody');
+    players.forEach(function (pl, i) {
+      var tr = el('tr');
+      tr.appendChild(el('th', { scope: 'row', title: pl.name }, pl.name));
+      var lastPeriod = 0;
+      plan.forEach(function (s) {
+        if (s.period !== lastPeriod) { tr.appendChild(el('td', { class: 'gap' })); lastPeriod = s.period; }
+        var slot = Object.keys(s.slots).filter(function (k) { return s.slots[k] === pl.id; })[0];
+        if (slot) {
+          var line = lineOf[slot];
+          tr.appendChild(el('td', { class: line === 'GK' ? 'on gk' : 'on', title: P.LINE_NAMES[line] }, LINE_SHORT[line]));
+        } else {
+          tr.appendChild(el('td', { class: 'off', title: 'Bench' }, '–'));
+        }
+      });
+      tr.appendChild(el('td', { class: 'mins' + (minimum && mins[i] < minimum ? ' low' : '') }, String(mins[i])));
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    frame.appendChild(table);
+
+    // The changes, in the order a coach calls them.
+    var nameOf = {};
+    players.forEach(function (pl) { nameOf[pl.id] = pl.name; });
+    for (var q = 0; q < periods; q++) {
+      var shiftsIn = plan.filter(function (s) { return s.period === q; });
+      changes.appendChild(el('h3', null, periodName(q, periods)));
+      var ul = el('ul');
+      shiftsIn.forEach(function (s, j) {
+        var li = el('li');
+        if (j === 0) {
+          li.appendChild(el('span', { class: 't' }, 'Start'));
+          var groups = ['GK', 'D', 'M', 'F'].map(function (line) {
+            var who = slots.filter(function (x) { return x.line === line && s.slots[x.id]; }).map(function (x) { return nameOf[s.slots[x.id]]; });
+            return who.length ? (line === 'GK' ? 'In goal ' : P.LINE_NAMES[line] + ' ') + list(who) : '';
+          }).filter(Boolean);
+          var on = {};
+          Object.keys(s.slots).forEach(function (k) { if (s.slots[k]) on[s.slots[k]] = true; });
+          var bench = players.filter(function (pl) { return !on[pl.id]; }).map(function (pl) { return pl.name; });
+          li.appendChild(document.createTextNode(groups.join('. ') + '.' + (bench.length ? ' Bench: ' + list(bench) + '.' : '')));
+        } else {
+          var before = shiftsIn[j - 1];
+          var subs = Object.keys(s.slots).filter(function (k) { return s.slots[k] !== before.slots[k] && s.slots[k]; })
+            .map(function (k) { return nameOf[s.slots[k]] + ' on for ' + (before.slots[k] ? nameOf[before.slots[k]] : 'an empty place') + ' (' + LINE_WORD[lineOf[k]] + ')'; });
+          li.appendChild(el('span', { class: 't' }, (s.from - q * periodMin) + '′'));
+          li.appendChild(document.createTextNode(subs.length ? list(subs) + '.' : 'No change.'));
+        }
+        ul.appendChild(li);
+      });
+      changes.appendChild(ul);
+    }
+  }
+
+  function applyFormat(format, keepOthers) {
+    var f = P.FORMATS[format];
+    fillFormations();
+    if (!keepOthers) {
+      form.elements.periods.value = String(f.periods);
+      $('minutes').value = f.periodMin;
+      $('shifts').value = f.shifts;
+    }
+  }
+
+  var saved = restore();
+  if (saved && P.FORMATS[saved.format]) {
+    $('format').value = saved.format;
+    applyFormat(saved.format, true);
+    if (saved.formation) $('formation').value = saved.formation;
+    form.elements.periods.value = String(saved.periods || 2);
+    $('minutes').value = saved.minutes;
+    $('shifts').value = saved.shifts;
+    if (typeof saved.names === 'string') $('names').value = saved.names;
+    keepers = saved.keepers || {};
+    if (saved.minimum != null) $('minimum').value = saved.minimum;
+  } else {
+    applyFormat($('format').value, false);
+  }
+
+  $('format').addEventListener('change', function () { applyFormat($('format').value, false); });
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  $('shuffle').addEventListener('click', function () { seed = (seed * 48271 + 11) % 2147483647; render(); });
+  $('print').addEventListener('click', function () { window.print(); });
+  render();
+})();
+</script>
+</body>
+</html>
