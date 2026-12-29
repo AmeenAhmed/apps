@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Candle Calculator: Wax and Fragrance Oil for Any Jar | Pourwell</title>
+  <meta name="description" content="Free candle making calculator: how much wax and fragrance oil to weigh for your jars and fragrance load, in ounces or grams, for one candle or a whole batch.">
+  <link rel="canonical" href="https://cleverapestudio.com/apps/pourwell/candle-calculator/">
+  <meta name="apple-itunes-app" content="app-id=6829226578">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Candle calculator: wax and fragrance oil for any jar">
+  <meta property="og:description" content="How much wax and fragrance oil to weigh for your jars and fragrance load, in ounces or grams.">
+  <meta property="og:url" content="https://cleverapestudio.com/apps/pourwell/candle-calculator/">
+  <link rel="icon" href="../icon.png">
+  <link rel="stylesheet" href="../../style.css">
+  <style>
+    :root { --accent: #9c5200; --tint: #fbf1e4; }
+    @media (prefers-color-scheme: dark) { :root { --accent: #f0a43a; --tint: #241a0d; } }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Candle calculator",
+    "url": "https://cleverapestudio.com/apps/pourwell/candle-calculator/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "description": "Works out how much wax and fragrance oil to weigh for container candles, from the jar size, number of candles, wax type and fragrance load.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "Clever Ape Studio", "url": "https://cleverapestudio.com/" }
+  }
+  </script>
+</head>
+<body>
+<main class="tool">
+  <header class="bar">
+    <a class="app" href="../"><img src="../icon.png" alt="">Pourwell</a>
+    <a class="btn small" href="https://apps.apple.com/us/app/pourwell-candle-calculator/id6829226578">Get the iPhone app</a>
+  </header>
+
+  <h1>Candle calculator</h1>
+  <p class="lead">How much wax and fragrance oil to weigh out for your jars, for one candle or a whole
+    batch, in ounces or grams.</p>
+
+  <section class="calc" aria-label="Calculator">
+    <form class="inputs" id="form" novalidate>
+      <fieldset class="field">
+        <legend>Measure by</legend>
+        <div class="seg">
+          <label><input type="radio" name="mode" value="volume" checked><span>Jar size</span></label>
+          <label><input type="radio" name="mode" value="weight"><span>Fill weight</span></label>
+        </div>
+      </fieldset>
+
+      <div class="field" id="volume-field">
+        <label for="size">Jar size, filled with water to your fill line</label>
+        <div class="joined">
+          <input id="size" name="size" type="number" inputmode="decimal" min="0" step="any" value="8">
+          <select id="size-unit" name="sizeUnit" aria-label="Jar size unit">
+            <option value="floz" selected>fl oz</option>
+            <option value="ml">ml</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" id="weight-field" hidden>
+        <label for="fill">Fill weight per candle, wax and oil together</label>
+        <div class="joined">
+          <input id="fill" name="fill" type="number" inputmode="decimal" min="0" step="any" value="200">
+          <select id="fill-unit" name="fillUnit" aria-label="Fill weight unit">
+            <option value="oz">oz</option>
+            <option value="g" selected>g</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pair">
+        <div class="field">
+          <label for="count">Candles</label>
+          <input id="count" name="count" type="number" inputmode="numeric" min="1" step="1" value="6">
+        </div>
+        <div class="field">
+          <label for="load">Fragrance load, %</label>
+          <input id="load" name="load" type="number" inputmode="decimal" min="0" max="25" step="0.5" value="8">
+        </div>
+      </div>
+
+      <div class="pair">
+        <div class="field">
+          <label for="wax">Wax</label>
+          <select id="wax" name="wax">
+            <option value="soy" selected>Soy</option>
+            <option value="coconut">Coconut blend</option>
+            <option value="parasoy">Parasoy</option>
+            <option value="paraffin">Paraffin</option>
+            <option value="beeswax">Beeswax</option>
+          </select>
+        </div>
+        <div class="field" id="factor-field">
+          <label for="factor">Fill factor</label>
+          <input id="factor" name="factor" type="number" inputmode="decimal" min="0.5" max="1.2" step="0.01" value="0.86" aria-describedby="factor-hint">
+        </div>
+      </div>
+      <p class="hint" id="factor-hint">Grams of wax a jar holds per ml of water. Change it if your
+        supplier gives a different figure.</p>
+
+      <fieldset class="field" style="margin-top: 22px">
+        <legend>Show weights in</legend>
+        <div class="seg">
+          <label><input type="radio" name="units" value="imperial" checked><span>Ounces</span></label>
+          <label><input type="radio" name="units" value="metric"><span>Grams</span></label>
+        </div>
+      </fieldset>
+    </form>
+
+    <div class="results" aria-live="polite">
+      <h2 id="for">For 6 candles</h2>
+      <dl class="figures">
+        <div>
+          <dt>Wax</dt>
+          <dd><span class="value" id="wax-total">39.87 oz</span><span class="alt" id="wax-total-alt">1,130 g</span></dd>
+        </div>
+        <div>
+          <dt>Fragrance oil</dt>
+          <dd><span class="value" id="oil-total">3.19 oz</span><span class="alt" id="oil-total-alt">90.4 g</span></dd>
+        </div>
+      </dl>
+      <p id="per">Each candle: 6.65 oz of wax and 0.53 oz of fragrance oil, 7.18 oz in all.</p>
+      <p class="verdict" id="verdict">Inside the usual 6–10% for soy wax.</p>
+      <p class="workings" id="workings">8 fl oz holds 236.6 ml. At 0.86 g per ml that's 203.5 g of fill
+        per candle. Wax is the fill divided by 1.08 (188.4 g); the oil is the rest (15.1 g).</p>
+    </div>
+  </section>
+
+  <div class="explain">
+  <section class="prose" aria-labelledby="how">
+    <h2 id="how">How the calculator works</h2>
+    <h3>Why the wax weighs less than the jar holds</h3>
+    <p>Jar sizes are given as the water they hold, and wax is lighter than water. Melted and set, soy
+      wax weighs about 0.86 g for every millilitre of jar, so an 8 fl oz jar holds about 7.2 oz of soy
+      by weight, not 8. That number is the fill factor. It differs a little between waxes and
+      suppliers, so the calculator lets you change it.</p>
+    <h3>Fragrance load is a percentage of the wax</h3>
+    <p>Suppliers quote fragrance load as a share of the wax's weight: at 8%, every 100 g of wax takes
+      8 g of oil. Wax and oil together still have to fit the jar, so the calculator splits each
+      candle's fill as wax = fill ÷ (1 + load), and the oil is the rest. The jar is never overfilled.</p>
+    <h3>Measure the jar to your fill line</h3>
+    <p>Fill the jar with water to where the wax will stop, usually about half an inch below the rim,
+      and weigh or measure that water. 1 ml of water weighs 1 g, so a kitchen scale is enough. If you
+      already know how much finished candle each jar takes, choose <b>Fill weight</b> instead.</p>
+    <h3>Weigh the fragrance oil</h3>
+    <p>Fragrance oils differ in density, so measuring them in a spoon or by fluid ounce gets the load
+      wrong. Weigh the oil on the same scale as the wax, in the same unit.</p>
+  </section>
+
+  <div class="tables">
+  <section aria-labelledby="jars">
+    <div>
+      <h2 id="jars">Wax and fragrance oil for common jar sizes</h2>
+      <p>Per candle, for soy wax at a fill factor of 0.86 and an 8% fragrance load, with jars measured
+        to the fill line. For a batch, multiply by the number of candles, or use the calculator above.</p>
+      <table class="ref">
+        <thead>
+          <tr><th scope="col">Jar</th><th scope="col" class="num">Wax</th><th scope="col" class="num">Fragrance oil</th><th scope="col" class="num">Fill</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>4 fl oz</td><td class="num">3.32 oz<span class="sub">94.2 g</span></td><td class="num">0.27 oz<span class="sub">7.5 g</span></td><td class="num">3.59 oz<span class="sub">101.7 g</span></td></tr>
+          <tr><td>8 fl oz</td><td class="num">6.65 oz<span class="sub">188 g</span></td><td class="num">0.53 oz<span class="sub">15.1 g</span></td><td class="num">7.18 oz<span class="sub">203.1 g</span></td></tr>
+          <tr><td>12 fl oz</td><td class="num">9.97 oz<span class="sub">283 g</span></td><td class="num">0.80 oz<span class="sub">22.6 g</span></td><td class="num">10.77 oz<span class="sub">305.6 g</span></td></tr>
+          <tr><td>16 fl oz</td><td class="num">13.29 oz<span class="sub">377 g</span></td><td class="num">1.06 oz<span class="sub">30.1 g</span></td><td class="num">14.35 oz<span class="sub">407.1 g</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="waxes">
+    <div>
+      <h2 id="waxes">Fill factors and fragrance loads by wax</h2>
+      <p>Typical figures, and the ones the calculator starts from. Your wax's own data sheet wins: check
+        its maximum fragrance load before going above the usual range.</p>
+      <table class="ref">
+        <thead>
+          <tr><th scope="col">Wax</th><th scope="col" class="num">Fill factor</th><th scope="col" class="num">Usual load</th><th scope="col" class="num">Cure</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Soy</td><td class="num">0.86</td><td class="num">6–10%</td><td class="num">14 days</td></tr>
+          <tr><td>Coconut blend</td><td class="num">0.86</td><td class="num">6–12%</td><td class="num">10 days</td></tr>
+          <tr><td>Parasoy</td><td class="num">0.84</td><td class="num">6–10%</td><td class="num">5 days</td></tr>
+          <tr><td>Paraffin</td><td class="num">0.80</td><td class="num">6–10%</td><td class="num">3 days</td></tr>
+          <tr><td>Beeswax</td><td class="num">0.90</td><td class="num">3–6%</td><td class="num">3 days</td></tr>
+        </tbody>
+      </table>
+      <p class="meta">Cure is how long to wait before a test burn; many makers wait longer for soy.</p>
+    </div>
+  </section>
+  </div>
+  </div>
+
+  <section class="get" aria-labelledby="app">
+    <div>
+    <h2 id="app">The same calculator on your iPhone</h2>
+    <p>Pourwell is this calculator as an app, made by the same person, for the bench where you pour.
+      It also keeps a log of every batch with its scent, numbers and burn-test notes, counts down each
+      batch's cure, and pours any saved batch again in one tap. Pourwell Pro works out what each
+      candle costs you, your margin, and keystone wholesale and retail prices.</p>
+    <p>No account and no ads. Your recipes stay on your phone.</p>
+    <a class="btn" href="https://apps.apple.com/us/app/pourwell-candle-calculator/id6829226578">Get Pourwell on the App Store</a>
+    </div>
+    <img src="app-batch.jpg" width="880" height="600" loading="lazy"
+      alt="Pourwell on an iPhone: 79.74 oz of wax and 6.38 oz of fragrance oil for 12 candles, inside the usual 6 to 10% for soy wax">
+  </section>
+
+  <footer>
+    <a href="../">Pourwell support</a> ·
+    <a href="../privacy.html">Privacy policy</a> ·
+    Made by <a href="/">Clever Ape Studio</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  // Set only from the pt in an App Store Connect campaign link.
+  var provider = '';
+  if (!provider) return;
+
+  var source = new URLSearchParams(location.search).get('from');
+  var campaign = ['candlescience-fb', 'candletips-fb'].includes(source) ? source : 'pourwell-web';
+  document.querySelectorAll('a[href^="https://apps.apple.com/"]').forEach(function (button) {
+    var url = new URL(button.href);
+    url.searchParams.set('pt', provider);
+    url.searchParams.set('ct', campaign);
+    url.searchParams.set('mt', '8');
+    button.href = url.href;
+  });
+
+  var banner = document.querySelector('meta[name="apple-itunes-app"]');
+  banner.content += ', affiliate-data=pt=' + provider + '&ct=pourwell-banner&mt=8';
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  // The same maths as Pourwell (apps/pourwell/src/lib/candle.ts): grams and millilitres inside,
+  // units only for display. Fragrance load is a percentage of the wax weight.
+  var WAXES = {
+    soy: { name: 'Soy', factor: 0.86, load: [6, 10] },
+    coconut: { name: 'Coconut blend', factor: 0.86, load: [6, 12] },
+    parasoy: { name: 'Parasoy', factor: 0.84, load: [6, 10] },
+    paraffin: { name: 'Paraffin', factor: 0.8, load: [6, 10] },
+    beeswax: { name: 'Beeswax', factor: 0.9, load: [3, 6] }
+  };
+  var ML_PER_FLOZ = 29.5735;
+  var G_PER_OZ = 28.349523;
+  var form = document.getElementById('form');
+  var $ = function (id) { return document.getElementById(id); };
+
+  function num(v, d) { return new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v); }
+  // Grams at one decimal under 100, whole grams above; ounces at two decimals under 100.
+  function roundG(g) { return g < 100 ? Math.round(g * 10) / 10 : Math.round(g); }
+  function roundOz(oz) { return oz < 100 ? Math.round(oz * 100) / 100 : Math.round(oz * 10) / 10; }
+  function gText(g) { return (g < 100 ? num(g, 1) : num(g, 0)) + '\u00a0g'; }
+  function ozText(oz) { return num(oz, oz < 100 ? 2 : 1) + '\u00a0oz'; }
+  function weight(g, units) {
+    var oz = roundOz(g / G_PER_OZ), gr = roundG(g);
+    return units === 'imperial'
+      ? { main: ozText(oz), alt: gText(gr), value: oz, text: ozText }
+      : { main: gText(gr), alt: ozText(oz), value: gr, text: gText };
+  }
+  function value(name) { var el = form.elements[name]; return el.value; }
+  function positive(id, fallback) {
+    var n = parseFloat($(id).value);
+    return isFinite(n) && n >= 0 ? n : fallback;
+  }
+
+  function render() {
+    var mode = value('mode');
+    var units = value('units');
+    var wax = WAXES[$('wax').value];
+    $('volume-field').hidden = mode !== 'volume';
+    $('weight-field').hidden = mode !== 'weight';
+    $('factor-field').style.visibility = mode === 'volume' ? 'visible' : 'hidden';
+    $('factor-hint').style.visibility = mode === 'volume' ? 'visible' : 'hidden';
+
+    var count = Math.max(1, Math.round(positive('count', 1)));
+    var load = positive('load', 0);
+    var factor = positive('factor', wax.factor) || wax.factor;
+    var sizeMl = positive('size', 0) * ($('size-unit').value === 'floz' ? ML_PER_FLOZ : 1);
+    var fillG = positive('fill', 0) * ($('fill-unit').value === 'oz' ? G_PER_OZ : 1);
+    var per = mode === 'volume' ? sizeMl * factor : fillG;
+    var total = per * count;
+    var waxG = total / (1 + load / 100);
+    var oilG = total - waxG;
+
+    var w = weight(waxG, units), o = weight(oilG, units);
+    var wp = weight(waxG / count, units), op = weight(oilG / count, units);
+    $('for').textContent = count === 1 ? 'For 1 candle' : 'For ' + num(count, 0) + ' candles';
+    $('wax-total').textContent = w.main;
+    $('wax-total-alt').textContent = w.alt;
+    $('oil-total').textContent = o.main;
+    $('oil-total-alt').textContent = o.alt;
+    // The candle's total is the sum of the two rounded parts shown beside it.
+    $('per').textContent = count === 1
+      ? 'Wax and oil together: ' + wp.text(wp.value + op.value) + '.'
+      : 'Each candle: ' + wp.main + ' of wax and ' + op.main + ' of fragrance oil, ' + wp.text(wp.value + op.value) + ' in all.';
+
+    var lo = wax.load[0], hi = wax.load[1];
+    var name = /wax$/i.test(wax.name) ? wax.name.toLowerCase() : wax.name.toLowerCase() + ' wax';
+    var verdict = $('verdict');
+    verdict.className = 'verdict';
+    if (load < lo) { verdict.textContent = 'Below the usual ' + lo + '–' + hi + '% for ' + name + '. The scent may be faint.'; verdict.className += ' warn'; }
+    else if (load > hi) { verdict.textContent = 'Above the usual ' + lo + '–' + hi + '% for ' + name + '. Oil may sweat out; check your wax\'s maximum.'; verdict.className += ' warn'; }
+    else verdict.textContent = 'Inside the usual ' + lo + '–' + hi + '% for ' + name + '.';
+
+    var divisor = num(1 + load / 100, load % 1 ? 3 : 2);
+    var start = mode === 'volume'
+      ? $('size').value + ' ' + ($('size-unit').value === 'floz' ? 'fl oz holds ' + num(sizeMl, 1) + ' ml' : 'ml') +
+        '. At ' + num(factor, 2) + ' g per ml that\'s ' + num(per, 1) + ' g of fill per candle.'
+      : 'Each candle takes ' + num(per, 1) + ' g of wax and oil.';
+    $('workings').textContent = start + ' Wax is the fill divided by ' + divisor + ' (' + num(per / (1 + load / 100), 1) +
+      ' g); the oil is the rest (' + num(per - per / (1 + load / 100), 1) + ' g).';
+  }
+
+  $('wax').addEventListener('change', function () {
+    $('factor').value = WAXES[$('wax').value].factor.toFixed(2);
+  });
+  // Changing a unit converts the number already typed, so the jar stays the same jar.
+  function convertOnChange(selectId, inputId, factors, decimals) {
+    var select = $(selectId), input = $(inputId), was = select.value;
+    select.addEventListener('change', function () {
+      var n = parseFloat(input.value);
+      if (isFinite(n)) {
+        var d = decimals[select.value];
+        input.value = String(Math.round((n * factors[was]) / factors[select.value] * Math.pow(10, d)) / Math.pow(10, d));
+      }
+      was = select.value;
+    });
+  }
+  convertOnChange('size-unit', 'size', { floz: ML_PER_FLOZ, ml: 1 }, { floz: 1, ml: 0 });
+  convertOnChange('fill-unit', 'fill', { oz: G_PER_OZ, g: 1 }, { oz: 2, g: 0 });
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  render();
+})();
+</script>
+</body>
+</html>
