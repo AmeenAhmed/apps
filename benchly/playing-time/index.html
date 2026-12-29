@@ -6,7 +6,7 @@
   <title>Soccer Rotation Planner: Fair Playing Time for Youth Teams | Benchly</title>
   <meta name="description" content="Free youth soccer rotation planner: type in who's here and get a substitution plan with even playing time, keeper turns and each player's minutes, ready to print.">
   <link rel="canonical" href="https://cleverapestudio.com/apps/benchly/playing-time/">
-  <meta name="apple-itunes-app" content="app-id=6833275356">
+  <meta name="apple-itunes-app" content="app-id=6833275356, affiliate-data=pt=129716956&amp;ct=benchly-banner&amp;mt=8">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Soccer rotation planner: fair playing time for youth teams">
   <meta property="og:description" content="Type in who's here and get a substitution plan with even playing time and keeper turns, ready to print.">
@@ -249,9 +249,7 @@ Max</textarea>
 <script>
 (function () {
   'use strict';
-  // Set only from the pt in an App Store Connect campaign link.
-  var provider = '';
-  if (!provider) return;
+  var provider = '129716956';
 
   var source = new URLSearchParams(location.search).get('from');
   var campaign = ['club-email', 'soccercoach-reddit'].includes(source) ? source : 'benchly-web';
@@ -262,9 +260,6 @@ Max</textarea>
     url.searchParams.set('mt', '8');
     button.href = url.href;
   });
-
-  var banner = document.querySelector('meta[name="apple-itunes-app"]');
-  banner.content += ', affiliate-data=pt=' + provider + '&ct=benchly-banner&mt=8';
 })();
 </script>
 <script>

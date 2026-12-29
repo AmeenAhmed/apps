@@ -6,7 +6,7 @@
   <title>Candle Calculator: Wax and Fragrance Oil for Any Jar | Pourwell</title>
   <meta name="description" content="Free candle making calculator: how much wax and fragrance oil to weigh for your jars and fragrance load, in ounces or grams, for one candle or a whole batch.">
   <link rel="canonical" href="https://cleverapestudio.com/apps/pourwell/candle-calculator/">
-  <meta name="apple-itunes-app" content="app-id=6829226578">
+  <meta name="apple-itunes-app" content="app-id=6829226578, affiliate-data=pt=129716956&amp;ct=pourwell-banner&amp;mt=8">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Candle calculator: wax and fragrance oil for any jar">
   <meta property="og:description" content="How much wax and fragrance oil to weigh for your jars and fragrance load, in ounces or grams.">
@@ -220,9 +220,7 @@
 <script>
 (function () {
   'use strict';
-  // Set only from the pt in an App Store Connect campaign link.
-  var provider = '';
-  if (!provider) return;
+  var provider = '129716956';
 
   var source = new URLSearchParams(location.search).get('from');
   var campaign = ['candlescience-fb', 'candletips-fb'].includes(source) ? source : 'pourwell-web';
@@ -233,9 +231,6 @@
     url.searchParams.set('mt', '8');
     button.href = url.href;
   });
-
-  var banner = document.querySelector('meta[name="apple-itunes-app"]');
-  banner.content += ', affiliate-data=pt=' + provider + '&ct=pourwell-banner&mt=8';
 })();
 </script>
 <script>
