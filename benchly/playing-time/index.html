@@ -32,13 +32,18 @@
     .summary { margin: 0 0 8px; font-size: 20px; line-height: 1.4; font-weight: 600; }
     .summary + p { margin-bottom: 20px; }
     .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 24px; }
-    .frame { overflow-x: auto; margin: 0 -4px 28px; padding: 0 4px; }
+    /* No side padding: a pinned cell stops at the padding, and scrolled cells would show beside it. */
+    .frame { overflow-x: auto; margin: 0 0 28px; }
+    .frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .scroll-hint { margin: 0 0 8px; font-size: 15px; color: var(--muted); }
     .rota { border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; min-width: 100%; }
     .rota th { padding: 4px 6px; font-size: 13px; font-weight: 400; color: var(--muted); text-align: center; white-space: nowrap; }
     .rota th.period { color: var(--text); font-weight: 600; font-size: 14px; }
+    /* The names and the two header cells above them stay put; the shadow covers the spacing beside them. */
+    .rota .who { position: sticky; left: 0; z-index: 1; background: var(--tint); box-shadow: 3px 0 0 var(--tint); }
+    .rota th.who { text-align: left; }
     .rota th[scope='row'] {
-      position: sticky; left: 0; z-index: 1; background: var(--tint);
-      padding: 0 10px 0 0; text-align: left; color: var(--text); font-size: 15px; font-weight: 600;
+      padding: 0 10px 0 0; color: var(--text); font-size: 15px; font-weight: 600;
       max-width: 9em; overflow: hidden; text-overflow: ellipsis;
     }
     .rota td { min-width: 40px; height: 36px; padding: 0 6px; border-radius: 6px; text-align: center; font-size: 14px; }
@@ -56,12 +61,21 @@
     .get .btn + .meta { margin: 12px 0 0; }
     @media print {
       body { background: #fff; color: #000; }
-      .bar, .inputs, .actions, .explain, .get, footer, .tool > h1, .tool > .lead { display: none !important; }
+      .bar, .inputs, .actions, .scroll-hint, .explain, .get, footer, .tool > h1, .tool > .lead { display: none !important; }
       main.tool { max-width: none; padding: 0; }
       .results { padding: 0; background: none; }
-      .rota th[scope='row'] { background: #fff; }
+      /* Small enough for 16 lineups and the minutes across US Letter portrait. */
+      .frame { overflow: visible; margin-bottom: 16px; }
+      .rota { width: 100%; border-spacing: 1px; }
+      .rota .who { position: static; background: none; box-shadow: none; }
+      .rota th, .rota th.period, .rota th[scope='row'] { padding: 2px 1px; font-size: 10px; color: #000; }
+      .rota th[scope='row'] { padding-right: 4px; font-size: 12px; }
+      .rota td { min-width: 0; height: 26px; padding: 0 1px; font-size: 11px; }
       .rota td.on { background: #eee; }
-      .rota td.gk { background: #000; color: #fff; }
+      .rota td.gk { background: none; border: 2px solid #000; color: #000; font-weight: 700; }
+      .rota td.off { color: #555; }
+      .rota td.mins { padding-left: 4px; font-size: 12px; }
+      .rota .gap { width: 2px; min-width: 2px; padding: 0; }
     }
   </style>
   <script type="application/ld+json">
@@ -167,7 +181,8 @@ Max</textarea>
         <button class="btn small" type="button" id="shuffle">Shuffle</button>
         <button class="btn small quiet" type="button" id="print">Print</button>
       </div>
-      <div class="frame" id="frame"><noscript><p>The planner needs JavaScript. The table of minutes per player below works without it.</p></noscript></div>
+      <p class="scroll-hint" id="scroll-hint" hidden>Scroll sideways to see all lineups and&nbsp;minutes&nbsp;<span aria-hidden="true">→</span></p>
+      <div class="frame" id="frame" role="group" aria-label="Rotation grid"><noscript><p>The planner needs JavaScript. The table of minutes per player below works without it.</p></noscript></div>
       <div class="changes" id="changes"></div>
     </div>
   </section>
@@ -301,6 +316,19 @@ Max</textarea>
     return ord + (periods === 2 ? ' half' : ' quarter');
   }
 
+  // Only a grid that overflows gets the instruction and a keyboard stop to scroll it with.
+  function fitGrid() {
+    var frame = $('frame'), over = frame.scrollWidth > frame.clientWidth;
+    $('scroll-hint').hidden = !over;
+    if (over) {
+      frame.setAttribute('aria-describedby', 'scroll-hint');
+      frame.setAttribute('tabindex', '0');
+    } else {
+      frame.removeAttribute('aria-describedby');
+      frame.removeAttribute('tabindex');
+    }
+  }
+
   function fillFormations() {
     var f = P.FORMATS[$('format').value];
     var select = $('formation'), was = select.value;
@@ -354,6 +382,7 @@ Max</textarea>
     if (!players.length) {
       $('summary').textContent = 'Add the players who are here.';
       $('detail').textContent = 'One name per line. The plan appears here.';
+      fitGrid();
       return;
     }
 
@@ -393,8 +422,8 @@ Max</textarea>
     table.appendChild(cap);
     var thead = el('thead');
     var r1 = el('tr'), r2 = el('tr');
-    r1.appendChild(el('td'));
-    r2.appendChild(el('th', { scope: 'col' }, 'Player'));
+    r1.appendChild(el('td', { class: 'who' }));
+    r2.appendChild(el('th', { scope: 'col', class: 'who' }, 'Player'));
     for (var p = 0; p < periods; p++) {
       if (p) { r1.appendChild(el('td', { class: 'gap' })); r2.appendChild(el('td', { class: 'gap' })); }
       var inPeriod = plan.filter(function (s) { return s.period === p; });
@@ -411,7 +440,7 @@ Max</textarea>
     var tbody = el('tbody');
     players.forEach(function (pl, i) {
       var tr = el('tr');
-      tr.appendChild(el('th', { scope: 'row', title: pl.name }, pl.name));
+      tr.appendChild(el('th', { scope: 'row', class: 'who', title: pl.name }, pl.name));
       var lastPeriod = 0;
       plan.forEach(function (s) {
         if (s.period !== lastPeriod) { tr.appendChild(el('td', { class: 'gap' })); lastPeriod = s.period; }
@@ -428,6 +457,7 @@ Max</textarea>
     });
     table.appendChild(tbody);
     frame.appendChild(table);
+    fitGrid();
 
     // The changes, in the order a coach calls them.
     var nameOf = {};
@@ -492,6 +522,9 @@ Max</textarea>
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   $('shuffle').addEventListener('click', function () { seed = (seed * 48271 + 11) % 2147483647; render(); });
   $('print').addEventListener('click', function () { window.print(); });
+  window.addEventListener('resize', fitGrid);
+  // The web font can arrive after the first draw and widen the grid.
+  if (document.fonts) document.fonts.ready.then(fitGrid);
   render();
 })();
 </script>
